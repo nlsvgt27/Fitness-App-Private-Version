@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.env
+.env.local
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Uploads (Run-time content)
+backend/uploads/*
+!backend/uploads/.gitkeep
+mcp-server/uploads/*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Xcode
+ios-app/**/xcuserdata/
+ios-app/**/*.xcuserstate
+ios-app/**/DerivedData/
+ios-app/**/build/
+*.xcuserstate
+
+# XcodeGen-generated project (regenerate via `xcodegen generate`)
+ios-app/FitnessApp/FitnessApp.xcodeproj/
+
+# Docker
+docker/data/
+
+# Secrets
+backend/config/apns_key.p8
+backend/config/*.p8
