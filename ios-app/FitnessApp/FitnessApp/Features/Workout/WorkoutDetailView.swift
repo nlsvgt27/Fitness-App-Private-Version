@@ -2,16 +2,23 @@ import SwiftUI
 
 struct WorkoutDetailView: View {
     let workout: Workout
+    @State private var current: Workout
     @State private var exercises: [Exercise] = []
     @State private var isLoading = false
+    @State private var editing = false
     private let apiClient = AppEnvironment.shared.apiClient
+
+    init(workout: Workout) {
+        self.workout = workout
+        _current = State(initialValue: workout)
+    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                if !workout.description.isEmpty {
+                if !current.description.isEmpty {
                     FitnessCard(title: "Beschreibung", systemImage: "text.alignleft") {
-                        Text(workout.description).font(AppTypography.body)
+                        Text(current.description).font(AppTypography.body)
                     }
                 }
 
@@ -32,7 +39,7 @@ struct WorkoutDetailView: View {
                     }
                 }
 
-                NavigationLink(value: NavigateToPlayer(workout: workout)) {
+                NavigationLink(value: NavigateToPlayer(workout: current)) {
                     Label("Training starten", systemImage: "play.fill")
                         .font(AppTypography.headline)
                         .frame(maxWidth: .infinity)
@@ -44,27 +51,39 @@ struct WorkoutDetailView: View {
             }
             .padding()
         }
-        .navigationTitle(workout.name)
-        .navigationDestination(for: Exercise.self) { ExerciseDetailView(exercise: $0) }
-        .navigationDestination(for: NavigateToPlayer.self) { nav in
-            WorkoutPlayerView(workout: nav.workout, exercises: exercises)
+        .navigationTitle(current.name)
+        .screenBackground()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { editing = true } label: { Image(systemName: "pencil") }
+            }
+        }
+        .sheet(isPresented: $editing) {
+            WorkoutTemplateEditorView(existing: current) { name, description, ids in
+                do {
+                    let updated = try await apiClient.updateWorkout(
+                        id: current.id, name: name, description: description, exerciseIds: ids
+                    )
+                    self.current = updated
+                    await load()
+                } catch { /* best-effort */ }
+            }
         }
         .task { await load() }
     }
 
     private func load() async {
-        guard !workout.exerciseIds.isEmpty else { return }
+        guard !current.exerciseIds.isEmpty else {
+            exercises = []
+            return
+        }
         isLoading = true
         defer { isLoading = false }
         do {
             let all = try await apiClient.fetchExercises(muscleGroup: nil)
-            exercises = workout.exerciseIds.compactMap { id in all.first(where: { $0.id == id }) }
+            exercises = current.exerciseIds.compactMap { id in all.first(where: { $0.id == id }) }
         } catch {
             exercises = []
         }
     }
-}
-
-private struct NavigateToPlayer: Hashable {
-    let workout: Workout
 }

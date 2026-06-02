@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 
@@ -49,7 +49,12 @@ class MuscleGroup(str, Enum):
 
 
 def utcnow() -> datetime:
-    return datetime.utcnow()
+    """Aktueller Zeitpunkt als timezone-aware UTC-datetime.
+
+    Wichtig: muss aware sein, sonst serialisiert Pydantic v2 das datetime ohne `Z`
+    am Ende — und Swifts JSONDecoder mit `.iso8601` lehnt das ab.
+    """
+    return datetime.now(timezone.utc)
 
 
 def serialize_doc(doc: dict) -> dict:

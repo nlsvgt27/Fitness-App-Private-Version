@@ -11,10 +11,9 @@ struct ProgressTabView: View {
                     if let stats = viewModel.stats {
                         FitnessCard(title: "Statistik", systemImage: "chart.bar.fill") {
                             VStack(alignment: .leading, spacing: 8) {
-                                statLine(label: "Workouts gesamt", value: "\(stats.totalWorkouts)")
+                                statLine(label: "Trainings gesamt", value: "\(stats.totalWorkouts)")
                                 statLine(label: "Letzte 7 Tage", value: "\(stats.workoutsLast7Days)")
                                 statLine(label: "Letzte 30 Tage", value: "\(stats.workoutsLast30Days)")
-                                statLine(label: "Gesamtvolumen", value: "\(Int(stats.totalVolumeKg)) kg")
                             }
                         }
                     }
@@ -66,6 +65,7 @@ struct ProgressTabView: View {
                 .padding()
             }
             .navigationTitle("Fortschritt")
+            .screenBackground()
             .overlay {
                 if viewModel.isLoading && viewModel.entries.isEmpty {
                     LoadingView()

@@ -10,11 +10,11 @@ struct DashboardView: View {
                     if let stats = viewModel.stats {
                         FitnessCard(title: "Diese Woche", systemImage: "flame.fill") {
                             HStack {
-                                statBlock(value: "\(stats.workoutsLast7Days)", label: "Workouts")
+                                statBlock(value: "\(stats.workoutsLast7Days)", label: "Trainings")
                                 Divider().frame(height: 40)
                                 statBlock(value: "\(stats.totalDurationMinutes) Min", label: "Gesamt")
                                 Divider().frame(height: 40)
-                                statBlock(value: "\(Int(stats.totalVolumeKg)) kg", label: "Volumen")
+                                statBlock(value: "\(stats.workoutsLast30Days)", label: "30 Tage")
                             }
                         }
                     }
@@ -48,6 +48,7 @@ struct DashboardView: View {
                 .padding()
             }
             .navigationTitle("Dashboard")
+            .screenBackground()
             .overlay {
                 if viewModel.isLoading && viewModel.plans.isEmpty {
                     LoadingView("Dashboard wird geladen…")

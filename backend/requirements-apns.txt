@@ -1,0 +1,13 @@
+# Optional: Apple Push Notification Service.
+# Nicht von make setup-venv installiert — `apns2` zieht das veraltete `hyper`-
+# Paket nach und kollidiert mit modernem h2/hyperframe. Nur installieren, wenn
+# du echte Push-Notifications testen willst und APNS-Keys konfiguriert hast.
+#
+# Verwendung:
+#   pip install -r requirements-apns.txt --no-deps
+#   pip install hyper --no-deps         # ohne dessen alte hyperframe-Pin
+#
+# Code: app/services/apns_service.py lädt apns2 lazy — fehlt es, läuft das
+# Backend als No-Op-APNS weiter.
+
+apns2==0.7.2

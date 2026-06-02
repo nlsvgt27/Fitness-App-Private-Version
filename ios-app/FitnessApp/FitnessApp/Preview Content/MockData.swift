@@ -4,45 +4,50 @@ enum MockData {
     static let benchPress = Exercise(
         id: "mock-e1",
         name: "Bankdrücken",
-        muscleGroups: [.chest, .triceps],
         sets: 4,
         reps: 8,
         restSeconds: 120,
+        defaultWeightKg: 80,
         description: "Klassisches Brust-Grundübung mit Langhantel.",
-        videoURL: nil
+        machine: "Flachbank",
+        aids: ["Langhantel", "Bankdrücker-Pads"],
+        muscleGroups: [.chest, .triceps]
     )
 
     static let shoulderPress = Exercise(
         id: "mock-e2",
         name: "Schulterdrücken",
-        muscleGroups: [.shoulders, .triceps],
         sets: 4,
         reps: 10,
         restSeconds: 90,
+        defaultWeightKg: 22.5,
         description: "Schulterdrücken mit Kurzhanteln.",
-        videoURL: nil
+        aids: ["Dumbbell"],
+        muscleGroups: [.shoulders, .triceps]
     )
 
     static let pullUp = Exercise(
         id: "mock-e3",
         name: "Klimmzüge",
-        muscleGroups: [.back, .biceps],
         sets: 4,
         reps: 8,
         restSeconds: 120,
         description: "Klimmzüge breit gegriffen.",
-        videoURL: nil
+        machine: "Klimmzugstange",
+        muscleGroups: [.back, .biceps]
     )
 
     static let squat = Exercise(
         id: "mock-e4",
         name: "Kniebeugen",
-        muscleGroups: [.legs, .glutes],
         sets: 5,
         reps: 5,
         restSeconds: 180,
+        defaultWeightKg: 120,
         description: "Tiefe Kniebeuge mit Langhantel.",
-        videoURL: nil
+        machine: "Power Rack",
+        aids: ["Langhantel", "Belt"],
+        muscleGroups: [.legs, .glutes]
     )
 
     static let exercises: [Exercise] = [benchPress, shoulderPress, pullUp, squat]
@@ -105,31 +110,53 @@ enum MockData {
                 )
             ],
             notes: "Lief gut."
-        ),
-        ProgressEntry(
-            id: "mock-pe2",
-            workoutId: legsWorkout.id,
-            date: Date().addingTimeInterval(-3 * 86_400),
-            durationMinutes: 72,
-            exerciseLogs: [
-                ExerciseLog(
-                    exerciseId: squat.id,
-                    sets: [
-                        SetLog(reps: 5, weightKg: 120, completed: true),
-                        SetLog(reps: 5, weightKg: 120, completed: true),
-                        SetLog(reps: 5, weightKg: 120, completed: true)
-                    ]
-                )
-            ],
-            notes: ""
         )
     ]
 
     static let stats = ProgressStats(
-        totalWorkouts: 2,
-        totalDurationMinutes: 137,
-        totalVolumeKg: 80 * (8 + 8 + 7 + 6) + 120 * (5 + 5 + 5),
-        workoutsLast7Days: 2,
-        workoutsLast30Days: 2
+        totalWorkouts: 1,
+        totalDurationMinutes: 65,
+        totalVolumeKg: 0,
+        workoutsLast7Days: 1,
+        workoutsLast30Days: 1
     )
+
+    // --- TrainingDays für Wochenplaner ---
+    static func todayDate(hour: Int = 18) -> Date {
+        Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()
+    }
+
+    static let trainingDays: [TrainingDay] = [
+        TrainingDay(
+            id: "mock-td-1",
+            date: todayDate(),
+            name: "Push Day",
+            sourceWorkoutID: pushWorkout.id,
+            exercises: [
+                ScheduledExercise(
+                    exerciseID: benchPress.id,
+                    name: benchPress.name,
+                    sets: (0..<4).map { _ in ScheduledSet(reps: 8, weightKg: 80) }
+                ),
+                ScheduledExercise(
+                    exerciseID: shoulderPress.id,
+                    name: shoulderPress.name,
+                    sets: (0..<4).map { _ in ScheduledSet(reps: 10, weightKg: 22.5) }
+                )
+            ]
+        ),
+        TrainingDay(
+            id: "mock-td-2",
+            date: Calendar.current.date(byAdding: .day, value: 2, to: todayDate()) ?? Date(),
+            name: "Legs Day",
+            sourceWorkoutID: legsWorkout.id,
+            exercises: [
+                ScheduledExercise(
+                    exerciseID: squat.id,
+                    name: squat.name,
+                    sets: (0..<5).map { _ in ScheduledSet(reps: 5, weightKg: 120) }
+                )
+            ]
+        )
+    ]
 }

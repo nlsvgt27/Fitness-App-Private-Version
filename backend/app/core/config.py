@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,6 +25,22 @@ class Settings(BaseSettings):
 
     # CORS
     ALLOWED_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:8080"]
+
+    # Gymbo Agent / LLM
+    # Welcher Provider verwendet wird, hängt von LLM_PROVIDER ab.
+    LLM_PROVIDER: Literal["anthropic", "openai", "gemini"] = "anthropic"
+
+    ANTHROPIC_API_KEY: str = ""
+    # Default: Haiku 4.5 — exzellent für Tool-Calling, ca. 5× günstiger als Sonnet.
+    ANTHROPIC_MODEL: str = "claude-haiku-4-5-20251001"
+
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-4o-mini"
+
+    # Google Gemini hat einen großzügigen Free Tier (15 req/min, 1500 req/Tag bei Flash).
+    # Key auf https://aistudio.google.com/apikey erstellen.
+    GOOGLE_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.5-flash"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

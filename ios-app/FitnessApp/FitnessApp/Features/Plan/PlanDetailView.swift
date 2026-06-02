@@ -13,14 +13,14 @@ struct PlanDetailView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label(plan.goal.displayName, systemImage: "target")
                         Label("\(plan.daysPerWeek) Trainingstage / Woche", systemImage: "calendar")
-                        Label("\(plan.workoutIds.count) Workouts", systemImage: "list.bullet")
+                        Label("\(plan.workoutIds.count) Trainings", systemImage: "list.bullet")
                     }
                     .font(AppTypography.body)
                 }
 
-                FitnessCard(title: "Workouts", systemImage: "figure.strengthtraining.traditional") {
+                FitnessCard(title: "Trainings", systemImage: "figure.strengthtraining.traditional") {
                     if workouts.isEmpty {
-                        Text(isLoading ? "Lädt…" : "Keine Workouts zugeordnet.")
+                        Text(isLoading ? "Lädt…" : "Keine Trainings zugeordnet.")
                             .font(AppTypography.caption)
                             .foregroundStyle(.secondary)
                     } else {
@@ -41,9 +41,6 @@ struct PlanDetailView: View {
             .padding()
         }
         .navigationTitle(plan.name)
-        .navigationDestination(for: Workout.self) { workout in
-            WorkoutDetailView(workout: workout)
-        }
         .task { await loadWorkouts() }
     }
 

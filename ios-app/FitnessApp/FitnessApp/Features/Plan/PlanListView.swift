@@ -5,59 +5,49 @@ struct PlanListView: View {
     @State private var showingEditor = false
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if viewModel.isLoading && viewModel.plans.isEmpty {
-                    LoadingView("Pläne werden geladen…")
-                } else if viewModel.plans.isEmpty {
-                    ContentUnavailableView(
-                        "Keine Pläne",
-                        systemImage: "list.bullet.rectangle",
-                        description: Text("Erstelle deinen ersten Fitnessplan.")
-                    )
-                } else {
-                    List {
-                        ForEach(viewModel.plans) { plan in
-                            NavigationLink(value: plan) {
-                                planRow(plan)
-                            }
-                        }
-                        .onDelete { indexSet in
-                            Task {
-                                for index in indexSet {
-                                    await viewModel.deletePlan(viewModel.plans[index])
-                                }
+        Group {
+            if viewModel.isLoading && viewModel.plans.isEmpty {
+                LoadingView("Pläne werden geladen…")
+            } else if viewModel.plans.isEmpty {
+                ContentUnavailableView(
+                    "Keine Pläne",
+                    systemImage: "list.bullet.rectangle",
+                    description: Text("Erstelle deinen ersten Trainingsplan.")
+                )
+            } else {
+                List {
+                    ForEach(viewModel.plans) { plan in
+                        NavigationLink(value: plan) { planRow(plan) }
+                    }
+                    .onDelete { indexSet in
+                        Task {
+                            for index in indexSet {
+                                await viewModel.deletePlan(viewModel.plans[index])
                             }
                         }
                     }
                 }
             }
-            .navigationTitle("Pläne")
-            .navigationDestination(for: FitnessPlan.self) { plan in
-                PlanDetailView(plan: plan)
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingEditor = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                }
-            }
-            .sheet(isPresented: $showingEditor) {
-                PlanEditorView { name, goal, days in
-                    await viewModel.createPlan(name: name, goal: goal, daysPerWeek: days)
-                }
-            }
-            .alert("Fehler", isPresented: errorBinding) {
-                Button("OK") { viewModel.error = nil }
-            } message: {
-                Text(viewModel.error?.localizedDescription ?? "")
-            }
-            .task { await viewModel.load() }
-            .refreshable { await viewModel.load() }
         }
+        .navigationTitle("Trainingspläne")
+        .screenBackground()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showingEditor = true } label: { Image(systemName: "plus") }
+            }
+        }
+        .sheet(isPresented: $showingEditor) {
+            PlanEditorView { name, goal, days in
+                await viewModel.createPlan(name: name, goal: goal, daysPerWeek: days)
+            }
+        }
+        .alert("Fehler", isPresented: errorBinding) {
+            Button("OK") { viewModel.error = nil }
+        } message: {
+            Text(viewModel.error?.localizedDescription ?? "")
+        }
+        .task { await viewModel.load() }
+        .refreshable { await viewModel.load() }
     }
 
     private var errorBinding: Binding<Bool> {

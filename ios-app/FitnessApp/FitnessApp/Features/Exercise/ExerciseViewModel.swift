@@ -24,4 +24,33 @@ final class ExerciseViewModel {
             self.error = error
         }
     }
+
+    func create(_ draft: ExerciseDraft) async {
+        do {
+            let new = try await apiClient.createExercise(draft)
+            exercises.insert(new, at: 0)
+        } catch {
+            self.error = error
+        }
+    }
+
+    func update(id: String, _ draft: ExerciseDraft) async {
+        do {
+            let updated = try await apiClient.updateExercise(id: id, draft)
+            if let idx = exercises.firstIndex(where: { $0.id == id }) {
+                exercises[idx] = updated
+            }
+        } catch {
+            self.error = error
+        }
+    }
+
+    func delete(_ exercise: Exercise) async {
+        do {
+            try await apiClient.deleteExercise(id: exercise.id)
+            exercises.removeAll { $0.id == exercise.id }
+        } catch {
+            self.error = error
+        }
+    }
 }

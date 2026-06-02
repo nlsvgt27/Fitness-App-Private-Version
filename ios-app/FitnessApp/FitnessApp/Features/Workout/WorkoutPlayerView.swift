@@ -2,17 +2,21 @@ import SwiftUI
 
 struct WorkoutPlayerView: View {
     let workout: Workout
-    let exercises: [Exercise]
 
+    @State private var exercises: [Exercise] = []
     @State private var currentIndex: Int = 0
     @State private var startDate: Date = Date()
     @State private var completedSets: [String: Int] = [:]
+    @State private var isLoading = true
 
+    private let apiClient = AppEnvironment.shared.apiClient
     private var current: Exercise? { exercises[safe: currentIndex] }
 
     var body: some View {
         VStack(spacing: 24) {
-            if let current {
+            if isLoading {
+                LoadingView("Übungen werden geladen…")
+            } else if let current {
                 ProgressBar(value: Double(currentIndex + 1) / Double(max(exercises.count, 1)))
                     .padding(.horizontal)
 
@@ -34,16 +38,12 @@ struct WorkoutPlayerView: View {
                     HStack {
                         Button("Satz +") {
                             let done = completedSets[current.id, default: 0]
-                            if done < current.sets {
-                                completedSets[current.id] = done + 1
-                            }
+                            if done < current.sets { completedSets[current.id] = done + 1 }
                         }
                         .buttonStyle(.borderedProminent)
 
-                        Button("Reset") {
-                            completedSets[current.id] = 0
-                        }
-                        .buttonStyle(.bordered)
+                        Button("Reset") { completedSets[current.id] = 0 }
+                            .buttonStyle(.bordered)
                     }
                 }
 
@@ -52,25 +52,19 @@ struct WorkoutPlayerView: View {
                 HStack {
                     Button {
                         currentIndex = max(0, currentIndex - 1)
-                    } label: {
-                        Label("Zurück", systemImage: "chevron.left")
-                    }
-                    .disabled(currentIndex == 0)
+                    } label: { Label("Zurück", systemImage: "chevron.left") }
+                        .disabled(currentIndex == 0)
 
                     Spacer()
 
                     if currentIndex == exercises.count - 1 {
-                        Button("Fertig") {
-                            // Hook für späteres Logging
-                        }
-                        .buttonStyle(.borderedProminent)
+                        Button("Fertig") { /* Hook fürs spätere Logging */ }
+                            .buttonStyle(.borderedProminent)
                     } else {
                         Button {
                             currentIndex += 1
-                        } label: {
-                            Label("Weiter", systemImage: "chevron.right")
-                        }
-                        .buttonStyle(.borderedProminent)
+                        } label: { Label("Weiter", systemImage: "chevron.right") }
+                            .buttonStyle(.borderedProminent)
                     }
                 }
                 .padding()
@@ -81,6 +75,19 @@ struct WorkoutPlayerView: View {
         .padding(.top)
         .navigationTitle(workout.name)
         .navigationBarTitleDisplayMode(.inline)
+        .screenBackground()
+        .task { await load() }
+    }
+
+    private func load() async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let all = try await apiClient.fetchExercises(muscleGroup: nil)
+            exercises = workout.exerciseIds.compactMap { id in all.first(where: { $0.id == id }) }
+        } catch {
+            exercises = []
+        }
     }
 }
 

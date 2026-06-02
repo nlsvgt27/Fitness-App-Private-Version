@@ -41,6 +41,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Einstellungen")
+            .screenBackground()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Speichern") { viewModel.save() }

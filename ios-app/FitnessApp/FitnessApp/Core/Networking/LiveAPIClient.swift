@@ -12,13 +12,8 @@ final class LiveAPIClient: APIClientProtocol {
         self.apiKey = apiKey
         self.session = session
 
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        self.decoder = decoder
-
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        self.encoder = encoder
+        self.decoder = DateCoders.makeJSONDecoder()
+        self.encoder = DateCoders.makeJSONEncoder()
     }
 
     // MARK: - Request Helpers
@@ -135,6 +130,16 @@ final class LiveAPIClient: APIClientProtocol {
         return try await send(.workouts, method: "POST", body: data)
     }
 
+    func updateWorkout(id: String, name: String, description: String, exerciseIds: [String]) async throws -> Workout {
+        let body: [String: Any] = [
+            "name": name,
+            "description": description,
+            "exercise_ids": exerciseIds
+        ]
+        let data = try JSONSerialization.data(withJSONObject: body)
+        return try await send(.workout(id: id), method: "PUT", body: data)
+    }
+
     func deleteWorkout(id: String) async throws {
         try await sendVoid(.workout(id: id), method: "DELETE")
     }
@@ -149,30 +154,46 @@ final class LiveAPIClient: APIClientProtocol {
         try await send(.exercise(id: id))
     }
 
-    func createExercise(
-        name: String,
-        muscleGroups: [MuscleGroup],
-        sets: Int,
-        reps: Int,
-        restSeconds: Int,
-        description: String,
-        videoURL: URL?
-    ) async throws -> Exercise {
-        var body: [String: Any] = [
-            "name": name,
-            "muscle_groups": muscleGroups.map(\.rawValue),
-            "sets": sets,
-            "reps": reps,
-            "rest_seconds": restSeconds,
-            "description": description
-        ]
-        if let videoURL { body["video_url"] = videoURL.absoluteString }
-        let data = try JSONSerialization.data(withJSONObject: body)
+    func createExercise(_ exercise: ExerciseDraft) async throws -> Exercise {
+        let data = try encoder.encode(exercise)
         return try await send(.exercises(muscleGroup: nil), method: "POST", body: data)
+    }
+
+    func updateExercise(id: String, _ exercise: ExerciseDraft) async throws -> Exercise {
+        let data = try encoder.encode(exercise)
+        return try await send(.exercise(id: id), method: "PUT", body: data)
     }
 
     func deleteExercise(id: String) async throws {
         try await sendVoid(.exercise(id: id), method: "DELETE")
+    }
+
+    // MARK: - TrainingDays
+
+    func fetchTrainingDays(weekStart: Date?) async throws -> [TrainingDay] {
+        try await send(.trainingDays(weekStart: weekStart))
+    }
+
+    func fetchTrainingDay(id: String) async throws -> TrainingDay {
+        try await send(.trainingDay(id: id))
+    }
+
+    func createTrainingDay(_ day: TrainingDayDraft) async throws -> TrainingDay {
+        let data = try encoder.encode(day)
+        return try await send(.trainingDays(weekStart: nil), method: "POST", body: data)
+    }
+
+    func scheduleWorkout(workoutId: String, date: Date) async throws -> TrainingDay {
+        try await send(.trainingDayFromWorkout(workoutId: workoutId, date: date), method: "POST")
+    }
+
+    func updateTrainingDay(id: String, _ patch: TrainingDayUpdate) async throws -> TrainingDay {
+        let data = try encoder.encode(patch)
+        return try await send(.trainingDay(id: id), method: "PUT", body: data)
+    }
+
+    func deleteTrainingDay(id: String) async throws {
+        try await sendVoid(.trainingDay(id: id), method: "DELETE")
     }
 
     // MARK: - Progress
@@ -196,5 +217,16 @@ final class LiveAPIClient: APIClientProtocol {
         let body: [String: Any] = ["device_token": token, "user_label": "default"]
         let data = try JSONSerialization.data(withJSONObject: body)
         try await sendVoid(.registerDevice, method: "POST", body: data)
+    }
+
+    // MARK: - Chat (Gymbo)
+
+    func chatWithGymbo(message: String, history: [ChatMessage]) async throws -> ChatBackendResponse {
+        let historyPayload = history
+            .filter { $0.role == .user || $0.role == .assistant }
+            .map { ["role": $0.role.rawValue, "content": $0.content] }
+        let body: [String: Any] = ["message": message, "history": historyPayload]
+        let data = try JSONSerialization.data(withJSONObject: body)
+        return try await send(.chat, method: "POST", body: data)
     }
 }
